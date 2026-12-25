@@ -1,0 +1,62 @@
+{
+  "schema": "pc-repo-manifest-v1",
+  "problem_id": "PC-000755",
+  "files": {
+    "README.md": {
+      "bytes": 4972,
+      "sha256": "c896b2e6d57faf9e8ce725768a98e8395fb5a5647905da37f4e30b332ddba0f5"
+    },
+    "check_output.txt": {
+      "bytes": 2557,
+      "sha256": "a328c9eb05c65921c6088bb54c6c081c98fd594d4d2d9357db38fb919e6964ad"
+    },
+    "data/problem.json.gz": {
+      "bytes": 1626,
+      "sha256": "d9ae6dd1a1b1ceacd526364e3b347e48c7ec48d142da8a4a58124685fb53705f"
+    },
+    "data/results_0.json.gz": {
+      "bytes": 1884093,
+      "sha256": "533a11b6e9656b7b6c69be89ea9d9fb7d1a82a52f9ca4f5618aa575c391ff2a5"
+    },
+    "data/results_1.json.gz": {
+      "bytes": 1836633,
+      "sha256": "a6e94bcf3d44ab727a9a2599532b4551d2b509e19a3c75345cbd76943993d8b2"
+    },
+    "data/results_2.json.gz": {
+      "bytes": 1874968,
+      "sha256": "de2f8b503b8f95b4ecc103dd2a8e217fcde1f4f3603b967c2bbbc8af379023b6"
+    },
+    "data/results_3.json.gz": {
+      "bytes": 1853394,
+      "sha256": "611d27905f315c695a0eb1a03e558997cc339a09323623de12254c4f2ca0c7cf"
+    },
+    "data/solve.cpp.gz": {
+      "bytes": 4604,
+      "sha256": "ef7a2512c6fe99dccee63bd32f7187d7dbd6409e2979b7ec973966a49618f2c0"
+    },
+    "data/solve_fixed.cpp.gz": {
+      "bytes": 5740,
+      "sha256": "dcc532dcc2c78a7735bf9bf517b3ebd64ad7bea1e4587a140dbc4b9f03118135"
+    },
+    "log.md": {
+      "bytes": 2116,
+      "sha256": "745a4038f32e5adab30717d2b069eee41620b491743fcccb7e6d44671254af02"
+    },
+    "proof.md": {
+      "bytes": 22389,
+      "sha256": "94701eb3732c706e176c04fc0e68b601fe9be42ca6cdff0f8b8b516b2b59a474"
+    },
+    "summary.json": {
+      "bytes": 51867,
+      "sha256": "093e3aa2114d0311e2f44a26ca05cecce33f7fc14e2cac7ac91e8ab6aab5ed2a"
+    },
+    "verify.py": {
+      "bytes": 18431,
+      "sha256": "fd4ee489de7218a9f9d8bc4d83e00fcbd47e647dafb19a1228b010bbac176258"
+    },
+    "verify.sh": {
+      "bytes": 83,
+      "sha256": "57c2412af52103ea7ad6845bbc1d47012f76e9eb0743db43d94e420919deecc0"
+    }
+  }
+}
