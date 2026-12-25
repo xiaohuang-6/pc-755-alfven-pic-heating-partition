@@ -129,21 +129,41 @@ Observed `MODE 0` (original `solve.cpp`, `c = 7, rep = 1, ppc = 32`): **`-1.503e
 
 ### Ablation Comparison (`128 × 64`, `c = 7`, `ppc = 32`, `rep = 1`)
 
-- **MODE 0 (original `solve.cpp`):** `J = 0`, `div E = 0`, corner `v_z`.
-- **MODE 2:** `div E = 0` fixed via `w_e = (1 - div E)/ppc` + `v_z(r)`, still `J = 0`.
-- **MODE 4:** `J_e = curl(δB)` (`v_e = (-∂_y δB_z, +∂_x δB_z, v_z)`) + `w_e = (1 - div E)/ppc` + Lorentz-boosted `v_z(r)`.
-- **MODE 5:** `J_e = curl(δB)` only, still `div E = 0`.
-- **MODE 6 (`data/solve_fixed.cpp.gz`):** MODE 4 + Hall electric field $E_z = +B_0\,\partial_x \delta B_z$ ($\mathbf{E} = -\mathbf{v}_e\times\mathbf{B}_0$).
+- **MODE 0 (original `data/solve.cpp.gz`):** `J = 0`, `div E = 0`, corner `v_z`.
+- **MODE 2 (toggle of `data/solve_fixed.cpp.gz`):** `div E = 0` fixed via `w_e = (1 - div E)/ppc` + filtered-`ρ` `E_L` reconstruction + `v_z(r)`, still `J = 0`, `E_z = 0`.
+- **MODE 4 (toggle of `data/solve_fixed.cpp.gz`):** `J_e = curl(δB)` (`v_e = (-∂_y δB_z, +∂_x δB_z, v_z)`) + `w_e = (1 - div E)/ppc` + filtered-`ρ` `E_L` + Lorentz-boosted `v_e(r)`, `E_z = 0`.
+- **MODE 5 (toggle of `data/solve_fixed.cpp.gz`):** `J_e = curl(δB)` + Lorentz-boosted `v_e(r)` only, still `div E = 0`, `E_z = 0`.
+- **MODE 6 (shipped `data/solve_fixed.cpp.gz`):** MODE 4 + Hall electric field $E_z = +B_0\,\partial_x \delta B_z$ ($\mathbf{E} = -\mathbf{v}_e\times\mathbf{B}_0$).
 
-| Mode | `Ee(0)` | `ΔEb(0.04)` | `ΔEb(0.40)` | `ΔEke(0.40)` | `ΔEki(4.00)` | `ΔEke(2.00)` | `ΔEki(16.0)` | `ΔEke(16.0)` | `ΔEki/ΔEke (16)` |
+*(Revision note: in revision 1, MODE 6 was regenerated directly from the unmodified shipped `data/solve_fixed.cpp.gz` — SHA-256 `3a198096de979251cfe79d36657bd6f37ede09b19997cee6dd8e1fb74bb249a4` — and MODE 2, 4, 5 were regenerated from single-feature compile-time toggles of that same file so every row in the table is mutually consistent and directly reproducible.)*
+
+| Mode | `Ee(0)` | `ΔEb(0.04)` | `ΔEb(0.40)` | `ΔEke(0.40)` | `ΔEki(4.00)` | `ΔEke(2.00)` | `ΔEki(16.0)` | `ΔEke(16.0)` | `ΔEki/ΔEke (16, own t=0)` |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | MODE 0 (orig) | 4.268e-7 | -1.503e-6 | -9.148e-5 | +5.042e-5 | -2.040e-5 | +8.534e-5 | +6.084e-5 | +7.379e-5 | 0.824 |
 | MODE 2 (`div E` only) | 4.257e-6 | -1.505e-6 | -9.199e-5 | +5.336e-5 | +2.653e-6 | +7.999e-5 | +7.826e-5 | +6.929e-5 | 1.129 |
-| MODE 4 (`curl B + div E`) | 4.254e-6 | -1.128e-7 | -8.372e-6 | +5.864e-6 | +4.159e-6 | +8.917e-6 | +1.153e-4 | +3.945e-5 | 2.923 |
-| MODE 5 (`curl B` only) | 4.268e-7 | -1.128e-7 | -8.323e-6 | +2.714e-6 | -1.203e-5 | +1.422e-5 | +1.105e-4 | +4.093e-5 | 2.700 |
-| **MODE 6 (`solve_fixed`)** | **4.945e-6** | **-1.090e-7** | **-7.578e-6** | **+6.366e-6** | **+3.769e-6** | **+7.055e-6** | **+1.158e-4** | **+3.979e-5** | **2.910** |
+| MODE 4 (`curl B + div E`) | 4.257e-6 | -1.114e-7 | -8.243e-6 | +5.933e-6 | +4.186e-6 | +8.529e-6 | +1.128e-4 | +4.342e-5 | 2.597 |
+| MODE 5 (`curl B` only) | 4.268e-7 | -1.115e-7 | -8.191e-6 | +2.764e-6 | -1.190e-5 | +1.392e-5 | +1.081e-4 | +4.490e-5 | 2.407 |
+| **MODE 6 (`solve_fixed`)** | **4.947e-6** | **-1.077e-7** | **-7.453e-6** | **+6.436e-6** | **+3.759e-6** | **+6.648e-6** | **+1.132e-4** | **+4.380e-5** | **2.585** |
 
-MODE 6 slashes `ΔEb(0.04)` by **`13.8×`** (matching the analytic CIC+Gaussian filter-only residual `-1.077e-7` to `1.2%`), `ΔEb(0.40)` by **`12.1×`**, `ΔEke(2.00)` by **`12.1×`**, eliminates the `t = 4` ion dip (`-2.04e-5 → +3.77e-6`), and reverses the `t = 16` heating ratio by **`3.5×`** (`0.824 → 2.910`). The patched solver `data/solve_fixed.cpp.gz` also replaces the staggered `JdotE` diagnostic with exact per-step Boris work `work_exact` (plus `work_epar`/`work_eperp`), matching `ΔEk_s` to machine precision in compiled smoke tests (`PC-755` task 3 `c = 6, 7`: `dEki = wex_i`, `dEke = wex_e`, `max_gauss = 3.47e-18`, `max_divB = 1.20e-18`; `PC-8963` `!wave` smoke test: `failed = 0`).
+MODE 6 slashes `ΔEb(0.04)` by **`14.0×`** (`-1.503e-6 → -1.077e-7`), `ΔEb(0.40)` by **`12.3×`** (`-9.148e-5 → -7.453e-6`), `ΔEke(0.40)` by **`7.8×`** (`+5.042e-5 → +6.436e-6`), and `ΔEke(2.00)` by **`12.8×`** (`+8.534e-5 → +6.648e-6`), while eliminating the `t = 4` ion dip (`-2.040e-5 → +3.759e-6`). The remaining `-1.077e-7` step-1 `ΔEb` residual exceeds the pure CIC+Gaussian filter-only loss (`-5.914e-8` from $1 - f\,\mathrm{sinc}^2$) because boosting a rest-frame Gaussian momentum distribution at $T_e/m_e = 0.045$ without the relativistic $1 + \mathbf{v}_b\cdot\mathbf{v}'$ Jacobian lowers the mean initial electron drift velocity slightly ($\langle v_e\rangle/v_b \approx 0.9586$, predicting `-1.191e-7` together with the CIC+Gaussian filter before the small thermal-emission and early-push offset).
+
+### `t = 16.0` Heating-Ratio Decomposition (Bulk vs Random and Common `t = 0` Reference)
+
+The apparent `3.13×` shift in `ΔEki/ΔEke` from `0.824` (MODE 0) to `2.585` (MODE 6) when each run is referenced to its **own** `t = 0` is **not** a reversal of the thermal heating partition. Because MODE 6 already initializes the electron current drift $\mathbf{J}_e = \nabla\times\delta\mathbf{B}$ at $t = 0$ (analytic $\frac{1}{2}m_e\langle|\nabla\times\delta\mathbf{B}|^2\rangle = 3.773\times 10^{-5}$), its initial electron kinetic energy is **`+4.027e-5` higher** than MODE 0's (`+3.480e-5` in `bulk_e` and `+5.476e-6` in sub-cell/boost variance counted in `random_e`, while `Eki(0)` shifts by only `-1.403e-7`). MODE 0 acquires that current drift during the early evolution and counts it inside `ΔEke`.
+
+| Run / reference (`t = 16.0`) | `ΔEki` | `ΔBulk_i` | `ΔRand_i` | `ΔEke` | `ΔBulk_e` | `ΔRand_e` | `ΔEki/ΔEke` | `ΔRand_i/ΔRand_e` |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| MODE 0 (orig, own `t = 0`) | +6.084e-5 | -8.465e-5 | +1.455e-4 | +7.379e-5 | +3.903e-5 | +3.476e-5 | **0.824** | **4.185** |
+| MODE 2 (own `t = 0`) | +7.826e-5 | -7.894e-5 | +1.572e-4 | +6.929e-5 | +3.723e-5 | +3.207e-5 | 1.129 | 4.903 |
+| MODE 4 (own `t = 0`) | +1.128e-4 | -7.343e-5 | +1.862e-4 | +4.342e-5 | -1.980e-6 | +4.540e-5 | 2.597 | 4.101 |
+| MODE 5 (own `t = 0`) | +1.081e-4 | -7.377e-5 | +1.818e-4 | +4.490e-5 | -8.204e-7 | +4.572e-5 | 2.407 | 3.977 |
+| MODE 6 (`solve_fixed`, own `t = 0`) | +1.132e-4 | -7.334e-5 | +1.866e-4 | +4.380e-5 | -1.722e-6 | +4.553e-5 | **2.585** | **4.098** |
+| **MODE 6 (common MODE 0 `t = 0`)** | **+1.131e-4** | **-7.229e-5** | **+1.854e-4** | **+8.408e-5** | **+3.308e-5** | **+5.100e-5** | **1.345** | **3.634** |
+
+- Referenced to the **common MODE 0 `t = 0` baseline**, MODE 6's `ΔEki/ΔEke` is **`1.345`** (a **`1.63×`** increase over `0.824`, driven by higher ion energy gain `+6.084e-5 → +1.131e-4` after removing the early ion dip, while total electron energy actually finishes `+1.029e-5` *higher* at `t = 16`).
+- Measured as **random (thermal) energy change** from each run's own `t = 0`, the ratio is nearly unchanged: **`4.185`** (MODE 0) vs **`4.098`** (MODE 6, within `2.1%`), confirming that the patch fixes the `t = 0` initialization crash and early `t = 4` ion dip rather than reversing the `t = 16` thermal heating partition. (Relative to MODE 0's `t = 0`, MODE 6 gives `ΔRand_i/ΔRand_e = 3.634` because `random_e(0)` starts `+5.476e-6` higher.)
+
+The patched solver `data/solve_fixed.cpp.gz` also replaces the staggered `JdotE` diagnostic with exact per-step Boris work `work_exact` (plus `work_epar`/`work_eperp`), matching `ΔEk_s` to machine precision in compiled smoke tests (`PC-755` task 3 `c = 6, 7`: `dEki = wex_i`, `dEke = wex_e`, `max_gauss = 3.47e-18`, `max_divB = 1.20e-18`; `PC-8963` `!wave` smoke test: `failed = 0`).
 
 ---
 
@@ -169,4 +189,4 @@ MODE 6 slashes `ΔEb(0.04)` by **`13.8×`** (matching the analytic CIC+Gaussian 
 PYTHONDONTWRITEBYTECODE=1 sh verify.sh
 ```
 
-Pure Python 3 standard library only (`verify.py`). Re-verifies all 7 gzipped files against `data/manifest.json`, checks all `512` runs and `16,896` snapshots, analytic initial energies and step-1 prediction, all 16 strata, 8 extrapolations, `K19` reference values, local control entries in `summary.json`, and rejects **13/13 fail-closed tamper tests**.
+Pure Python 3 standard library only (`verify.py`). Re-verifies all 7 gzipped files against `data/manifest.json`, checks all `512` runs and `16,896` snapshots, analytic initial energies and step-1 prediction, all 16 strata, 8 extrapolations, `K19` reference values, local control entries (including `MODE 0/2/4/5/6` bulk/random sums, own-`t=0` and common-`MODE 0 t=0` ratios, and reduction factors) in `summary.json`, and rejects **14/14 fail-closed tamper tests**.

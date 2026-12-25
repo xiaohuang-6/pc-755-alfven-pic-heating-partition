@@ -13,6 +13,7 @@ STRATA_PPC_SUMMARY:
   c=5 beta=0.15 Ti/Te=3 beta_i=0.1125 dx/lDe=7.61 vthe/vA=0.703 | dEt/|dEb|=(8.60%,4.50%) | Qi/Qe=(0.2867,0.4532->extrap 0.6855+/-0.0083) | shift_i=+1.540e-05(+30.9sig) | K19=0.0383
   c=6 beta=0.50 Ti/Te=3 beta_i=0.3750 dx/lDe=4.17 vthe/vA=1.284 | dEt/|dEb|=(9.08%,4.69%) | Qi/Qe=(0.1185,0.3575->extrap 0.7538+/-0.0087) | shift_i=+3.096e-05(+55.2sig) | K19=0.2056
   c=7 beta=1.00 Ti/Te=3 beta_i=0.7500 dx/lDe=2.95 vthe/vA=1.815 | dEt/|dEb|=(7.79%,3.82%) | Qi/Qe=(0.0297,0.4171->extrap 1.2178+/-0.0142) | shift_i=+6.162e-05(+75.1sig) | K19=0.5375
+EARLY_TRANSIENT_C7_PPC32_REP1: dEb0.04=(-1.503e-06->-1.077e-07,14.0x) dEb0.40=(-9.148e-05->-7.453e-06,12.3x) dEke2.00=(+8.534e-05->+6.648e-06,12.8x) dEki4.00=(-2.040e-05->+3.759e-06) dEke0_off=+4.027e-05 t16_own_ratio=(0.824->2.585) t16_common_m0t0_ratio=1.345 t16_rand_ratio=(4.185,4.098)
 TAMPER_TESTS:
 TAMPER T1_Eb0_analytic: REJECTED
 TAMPER T2_Ee0_Helmholtz: REJECTED
@@ -27,4 +28,5 @@ TAMPER T10_incomplete_flag: REJECTED
 TAMPER T11_duplicate_key: REJECTED
 TAMPER T12_summary_QiQe: REJECTED
 TAMPER T13_manifest_sha256: REJECTED
-VERDICT: PASS (13/13 tamper tests rejected)
+TAMPER T14_mode6_common_ref: REJECTED
+VERDICT: PASS (14/14 tamper tests rejected)

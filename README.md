@@ -17,7 +17,7 @@ Partial, machine-verified audit, root-cause diagnosis, and solver patch contribu
 
 3. **Patched solver (`data/solve_fixed.cpp.gz`):**
    - Initializes `J_e = curl(δB)`, charge weight `w_e = (1 - div E)/ppc` with filtered-`ρ` `E_L` reconstruction, Hall `E_z = +B0 ∂_x δB_z`, exact Lorentz-boosted `v_z(r)`, and exact per-step Boris particle work (`work_exact`, `work_epar`, `work_eperp`).
-   - On `c = 7, ppc = 32, rep = 1`, slashes `ΔEb(0.04)` by **`13.8×`** (`-1.090e-7`, matching the filter-only residual `-1.077e-7`), `ΔEb(0.40)` by **`12.1×`**, `ΔEke(2.00)` by **`12.1×`**, removes the `t = 4` ion dip, and shifts `t = 16` `ΔEki/ΔEke` from `0.824` to `2.910`.
+   - On `c = 7, ppc = 32, rep = 1`, slashes `ΔEb(0.04)` by **`14.0×`** (`-1.503e-6 → -1.077e-7`), `ΔEb(0.40)` by **`12.3×`** (`-9.148e-5 → -7.453e-6`), `ΔEke(0.40)` by **`7.8×`**, and `ΔEke(2.00)` by **`12.8×`** (`+8.534e-5 → +6.648e-6`), and removes the `t = 4` ion dip (`-2.040e-5 → +3.759e-6`). At `t = 16`, own-`t = 0` `ΔEki/ΔEke` shifts from `0.824` to `2.585` (`3.13×`) primarily because the patched run already initializes `+4.027e-5` more electron kinetic energy (`+3.480e-5` `bulk_e` drift + `+5.476e-6` sub-cell/boost variance in `random_e`) that the original run acquires later and counts in `ΔEke`; relative to the **original run's `t = 0`**, the patched ratio is **`1.345`** (`1.63×`), and the random/thermal ratio `ΔRand_i/ΔRand_e` from each run's own `t = 0` is nearly unchanged (**`4.185` original vs `4.098` patched**). Thus the patch removes the `t = 0` transient and `t = 4` ion dip rather than reversing the `t = 16` thermal heating partition.
 
 4. **Explicit scope limits:** `m_i/m_e = 25` (`v_the/v_A = 0.41–0.57 < 1` at `β = 0.05`), `dx/λ_De = 2.08–13.18`, 2D (`nz = 1`), decaying mildly oblique modes (`ω_A/Ω_ci = 0.382`), and non-charge-conserving CIC + Gauss projection remain unpatched structural limits. The `1/ppc → 0` trend qualitatively matches Kawazura, Barnes & Schekochihin (2019, PNAS 116, 771–776, Eq. 2), but magnitude exceeds it. Full **`PC-000755` remains open**.
 
@@ -29,12 +29,12 @@ Pure Python 3 standard library only:
 PYTHONDONTWRITEBYTECODE=1 sh verify.sh
 ```
 
-Verified byte-identical across two consecutive runs with **13/13 fail-closed tamper tests** rejected.
+Verified byte-identical across two consecutive runs with **14/14 fail-closed tamper tests** rejected.
 
 ## Contents
 
 - `proof.md` — full analysis, 16-stratum and `1/ppc` tables, `64 × 32` zero-wave thermal controls, `t = 0` initialization ablation, patched solver summary, diagnostic audit, and verified literature comparison
-- `verify.py` / `verify.sh` — pure-stdlib verifier and 13/13 fail-closed tamper suite
+- `verify.py` / `verify.sh` — pure-stdlib verifier and 14/14 fail-closed tamper suite
 - `check_output.txt` — exact stdout of `PYTHONDONTWRITEBYTECODE=1 sh verify.sh`
 - `summary.json` — machine-readable archive, invariant, extrapolation, and local-control summary
 - `log.md` — concise audit and verification log

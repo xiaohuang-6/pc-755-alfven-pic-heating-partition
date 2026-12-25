@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Pure-stdlib verifier and 13/13 fail-closed tamper suite for PC-000755."""
+"""Pure-stdlib verifier and 14/14 fail-closed tamper suite for PC-000755."""
 
 import copy
 import gzip
@@ -239,11 +239,39 @@ def check_shards_and_summary(shards: List[dict], summary: dict) -> dict:
         sdi = math.hypot(si32, si16)
         assert math.isclose(ex["shift_32_minus_16_dEk_i_z"], di / sdi, rel_tol=1e-9, abs_tol=1e-9)
 
-    # Verify analytic curl(B) step-1 displacement prediction and zero-wave thermal64 monotonicity
+    # Verify analytic curl(B) step-1 displacement prediction, MODE 0/2/4/5/6 consistency, and zero-wave thermal64 monotonicity
     et_ctrl = summary["local_controls"]["early_transient_c7_ppc32_rep1"]
     step1_pred = -0.5 * sum(((l * KY) ** 2 + KX ** 2) * AMP ** 2 for l in (1, 2, 3)) * DT ** 2
     assert math.isclose(et_ctrl["analytic_step1_dEb_J0"], step1_pred, rel_tol=1e-9)
     assert abs(et_ctrl["mode0_orig"]["t0p04"]["dEb"] - step1_pred) / abs(step1_pred) < 0.01
+    m0_et = et_ctrl["mode0_orig"]
+    m6_et = et_ctrl["mode6_curlB_divE_HallEz"]
+    for mkey in ("mode0_orig", "mode2_divE_only", "mode4_curlB_plus_divE", "mode5_curlB_only", "mode6_curlB_divE_HallEz"):
+        mm = et_ctrl[mkey]
+        t16 = mm["t16p00"]
+        assert math.isclose(t16["dEki"], t16["dBulki"] + t16["dRandi"], rel_tol=1e-9, abs_tol=1e-12)
+        assert math.isclose(t16["dEke"], t16["dBulke"] + t16["dRande"], rel_tol=1e-9, abs_tol=1e-12)
+        assert math.isclose(mm["t16_ratios_own_t0"]["dEki_over_dEke"], t16["dEki"] / t16["dEke"], rel_tol=1e-9, abs_tol=1e-12)
+        assert math.isclose(mm["t16_ratios_own_t0"]["dRandi_over_dRande"], t16["dRandi"] / t16["dRande"], rel_tol=1e-9, abs_tol=1e-12)
+        cm = mm["t16_from_mode0_t0"]
+        assert math.isclose(cm["dEki"], mm["t0_abs"]["Eki"] + t16["dEki"] - m0_et["t0_abs"]["Eki"], rel_tol=1e-9, abs_tol=1e-12)
+        assert math.isclose(cm["dEke"], mm["t0_abs"]["Eke"] + t16["dEke"] - m0_et["t0_abs"]["Eke"], rel_tol=1e-9, abs_tol=1e-12)
+        assert math.isclose(cm["dBulki"], mm["t0_abs"]["Bulki"] + t16["dBulki"] - m0_et["t0_abs"]["Bulki"], rel_tol=1e-9, abs_tol=1e-12)
+        assert math.isclose(cm["dBulke"], mm["t0_abs"]["Bulke"] + t16["dBulke"] - m0_et["t0_abs"]["Bulke"], rel_tol=1e-9, abs_tol=1e-12)
+        assert math.isclose(cm["dRandi"], mm["t0_abs"]["Randi"] + t16["dRandi"] - m0_et["t0_abs"]["Randi"], rel_tol=1e-9, abs_tol=1e-12)
+        assert math.isclose(cm["dRande"], mm["t0_abs"]["Rande"] + t16["dRande"] - m0_et["t0_abs"]["Rande"], rel_tol=1e-9, abs_tol=1e-12)
+        assert math.isclose(cm["dEki_over_dEke"], cm["dEki"] / cm["dEke"], rel_tol=1e-9, abs_tol=1e-12), (
+            f"common-ref dEki_over_dEke mismatch for {mkey}"
+        )
+        assert math.isclose(cm["dRandi_over_dRande"], cm["dRandi"] / cm["dRande"], rel_tol=1e-9, abs_tol=1e-12)
+    off = et_ctrl["t0_offset_mode6_minus_mode0"]
+    for k in ("Eb", "Ee", "Etot", "Eki", "Eke", "Bulki", "Bulke", "Randi", "Rande"):
+        assert math.isclose(off[k], m6_et["t0_abs"][k] - m0_et["t0_abs"][k], rel_tol=1e-9, abs_tol=1e-12)
+    red = et_ctrl["mode6_vs_mode0_reduction_factors"]
+    assert math.isclose(red["dEb_t0p04"], m0_et["t0p04"]["dEb"] / m6_et["t0p04"]["dEb"], rel_tol=1e-9)
+    assert math.isclose(red["dEb_t0p40"], m0_et["t0p40"]["dEb"] / m6_et["t0p40"]["dEb"], rel_tol=1e-9)
+    assert math.isclose(red["dEke_t0p40"], m0_et["t0p40"]["dEke"] / m6_et["t0p40"]["dEke"], rel_tol=1e-9)
+    assert math.isclose(red["dEke_t2p00"], m0_et["t2p00"]["dEke"] / m6_et["t2p00"]["dEke"], rel_tol=1e-9)
 
     th = summary["local_controls"]["thermal_baseline_64x32_t133p32"]
     assert len(th) == 16
@@ -328,6 +356,17 @@ def run_tamper_tests(shards: List[dict], summary: dict, data_manifest: dict) -> 
     else:
         raise SystemExit("FAIL: tamper test T13_manifest_sha256 was NOT rejected!")
 
+    # T14: MODE 6 common-reference t=16 heating ratio perturbation
+    sum_mut2 = copy.deepcopy(summary)
+    sum_mut2["local_controls"]["early_transient_c7_ppc32_rep1"]["mode6_curlB_divE_HallEz"]["t16_from_mode0_t0"]["dEki_over_dEke"] += 0.1
+    try:
+        check_shards_and_summary(shards, sum_mut2)
+    except AssertionError:
+        passed += 1
+        print("TAMPER T14_mode6_common_ref: REJECTED")
+    else:
+        raise SystemExit("FAIL: tamper test T14_mode6_common_ref was NOT rejected!")
+
     return passed
 
 
@@ -369,6 +408,21 @@ def main() -> int:
             f"shift_i={e['shift_32_minus_16_dEk_i']:+.3e}({e['shift_32_minus_16_dEk_i_z']:+.1f}sig) | "
             f"K19={e['K19_Qi_Qe']:.4f}"
         )
+    et = summary["local_controls"]["early_transient_c7_ppc32_rep1"]
+    m0 = et["mode0_orig"]
+    m6 = et["mode6_curlB_divE_HallEz"]
+    red = et["mode6_vs_mode0_reduction_factors"]
+    print(
+        f"EARLY_TRANSIENT_C7_PPC32_REP1: "
+        f"dEb0.04=({m0['t0p04']['dEb']:.3e}->{m6['t0p04']['dEb']:.3e},{red['dEb_t0p04']:.1f}x) "
+        f"dEb0.40=({m0['t0p40']['dEb']:.3e}->{m6['t0p40']['dEb']:.3e},{red['dEb_t0p40']:.1f}x) "
+        f"dEke2.00=({m0['t2p00']['dEke']:+.3e}->{m6['t2p00']['dEke']:+.3e},{red['dEke_t2p00']:.1f}x) "
+        f"dEki4.00=({m0['t4p00']['dEki']:+.3e}->{m6['t4p00']['dEki']:+.3e}) "
+        f"dEke0_off={et['t0_offset_mode6_minus_mode0']['Eke']:+.3e} "
+        f"t16_own_ratio=({m0['t16_ratios_own_t0']['dEki_over_dEke']:.3f}->{m6['t16_ratios_own_t0']['dEki_over_dEke']:.3f}) "
+        f"t16_common_m0t0_ratio={m6['t16_from_mode0_t0']['dEki_over_dEke']:.3f} "
+        f"t16_rand_ratio=({m0['t16_ratios_own_t0']['dRandi_over_dRande']:.3f},{m6['t16_ratios_own_t0']['dRandi_over_dRande']:.3f})"
+    )
     print("TAMPER_TESTS:")
     n_tamper = run_tamper_tests(shards, summary, data_manifest)
     print(f"VERDICT: PASS ({n_tamper}/{n_tamper} tamper tests rejected)")
